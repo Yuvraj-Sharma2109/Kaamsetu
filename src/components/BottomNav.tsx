@@ -2,11 +2,7 @@ import React, { useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Language } from '../types';
 import { uiText } from '../utils/uiText';
-import { 
-  Radio, 
-  Briefcase, 
-  Wallet, 
-} from 'lucide-react';
+import { Radio, Briefcase, Wallet } from 'lucide-react';
 
 export type TabType = 'radar' | 'active' | 'passbook' | 'profile';
 
@@ -24,7 +20,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   currentTab,
   onSelectTab,
   language,
-  isOnline,
   hasActiveJob,
   menuOpen,
   onCloseMenu,
@@ -42,39 +37,34 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     {
       id: 'radar',
       label: uiText(language, 'navDuty'),
-      icon: (
-        <div className="relative">
-          <Radio className="w-5 h-5" />
-          {isOnline && (
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-blue-600 animate-ping" />
-          )}
-        </div>
-      ),
+      icon: <Radio className="h-[20px] w-[20px] stroke-[2]" />,
     },
     {
       id: 'active',
       label: uiText(language, 'navActive'),
       icon: (
-        <div className="relative">
-          <Briefcase className="w-5 h-5" />
-          {hasActiveJob && (
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse" />
+        <span className="relative inline-flex items-center justify-center">
+          <Briefcase className="h-[20px] w-[20px] stroke-[2]" />
+          {hasActiveJob && currentTab !== 'active' && (
+            <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-[#2F5AF0] ring-2 ring-white" />
           )}
-        </div>
+        </span>
       ),
     },
     {
       id: 'passbook',
       label: uiText(language, 'navPay'),
-      icon: <Wallet className="w-5 h-5" />,
+      icon: <Wallet className="h-[20px] w-[20px] stroke-[2]" />,
     },
   ];
 
   return (
-    <>
-      <nav aria-label={uiText(language, 'mainNavigation')} className="h-[65px] w-[calc(100%-32px)] max-w-[361px] shrink-0 rounded-[20px] bg-white px-1.5 select-none shadow-[0px_2px_20px_rgba(0,0,0,0.11)]">
-        <div className="grid grid-cols-3 items-center h-full">
-          {navItems.filter((item) => item.id !== 'profile').map((item) => {
+    <nav
+      aria-label={uiText(language, 'mainNavigation')}
+      className="h-[58px] w-full rounded-[18px] bg-white px-2 shadow-[0_4px_20px_rgba(15,23,42,0.09)] border border-slate-100/90 select-none"
+    >
+      <div className="grid h-full grid-cols-3 items-center gap-1.5">
+        {navItems.map((item) => {
           const isActive = currentTab === item.id;
           return (
             <motion.button
@@ -83,64 +73,19 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               onClick={() => onSelectTab(item.id)}
               aria-label={item.label}
               aria-current={isActive ? 'page' : undefined}
-              whileTap={{ scale: 0.94 }}
-              transition={{ duration: 0.3, ease: [0.42, 0, 0.58, 1] }}
-              className={`min-h-[55px] flex items-center justify-center rounded-[15px] transition-all relative ${
+              whileTap={{ scale: 0.95 }}
+              transition={{ duration: 0.16 }}
+              className={`relative mx-auto flex h-[44px] w-full max-w-[78px] items-center justify-center rounded-[13px] transition-colors ${
                 isActive
-                  ? 'bg-[#2d59f0] text-white font-black'
-                  : 'text-neutral-900 hover:bg-slate-50'
+                  ? 'bg-[#2F5AF0] text-white shadow-[0_4px_12px_rgba(47,90,240,0.3)]'
+                  : 'text-slate-700 hover:bg-slate-50'
               }`}
             >
-              {/* Icon Container */}
-              <motion.div animate={{ scale: isActive ? 1 : 0.96 }} transition={{ duration: 0.3, ease: [0.42, 0, 0.58, 1] }} className="relative flex items-center justify-center">
-                {item.icon}
-              </motion.div>
-
+              {item.icon}
             </motion.button>
           );
-          })}
-        </div>
-      </nav>
-
-      <div className="hidden">
-        {menuOpen && (
-          <>
-            <button
-              type="button"
-              aria-label={uiText(language, 'menuClose')}
-              onClick={onCloseMenu}
-              className="fixed inset-0 z-[60] cursor-default"
-            />
-            <nav
-              aria-label={uiText(language, 'mainNavigation')}
-              role="menu"
-              style={{ left: 'max(16px, calc((100vw - 42rem) / 2 + 14px))' }}
-              className="fixed top-20 z-[70] w-64 overflow-hidden rounded-2xl border border-slate-100 bg-white p-2 shadow-xl"
-            >
-              {navItems.map((item) => {
-                const isActive = currentTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="menuitem"
-                    aria-current={isActive ? 'page' : undefined}
-                    onClick={() => {
-                      onSelectTab(item.id);
-                      onCloseMenu();
-                    }}
-                    className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-bold transition-colors ${isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-50'}`}
-                  >
-                    <span className="relative flex h-5 w-5 items-center justify-center">{item.icon}</span>
-                    <span className="flex-1">{item.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
-          </>
-        )}
+        })}
       </div>
-    </>
+    </nav>
   );
 };
-

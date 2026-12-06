@@ -1,40 +1,18 @@
 import React, { useState } from 'react';
 import { Transaction, Language, WorkerProfile } from '../../types';
-import { getTranslation } from '../../utils/i18n';
-import { aiLabel } from '../../utils/aiLabels';
 import { localizeDate, localizeTransactionTitle, uiText } from '../../utils/uiText';
-
-const PAYMENT_RECEIVED_COPY: Record<Language, string> = {
-  en: 'Payment Received',
-  hi: 'भुगतान प्राप्त',
-  bn: 'পেমেন্ট পাওয়া গেছে',
-  mr: 'पेमेंट मिळाले',
-  te: 'చెల్లింపు అందింది',
-};
-const PAYMENT_PENDING_COPY: Record<Language, string> = {
-  en: 'Payment Pending',
-  hi: 'भुगतान लंबित',
-  bn: 'পেমেন্ট বাকি',
-  mr: 'पेमेंट बाकी',
-  te: 'చెల్లింపు పెండিং',
-};
-
-import { 
-  Wallet, 
-  ArrowUpRight, 
-  ArrowDownLeft, 
-  FileText, 
-  ShieldCheck, 
-  Download, 
-  CheckCircle2, 
-  CreditCard,
-  Building,
-  Bot,
-  X
+import {
+  Wallet,
+  ArrowUpRight,
+  ArrowDownLeft,
+  FileText,
+  CheckCircle2,
+  X,
 } from 'lucide-react';
 
 interface EarningsScreenProps {
   walletBalance: number;
+  todayEarnings: number;
   monthlyEarnings: number;
   daysWorked: number;
   transactions: Transaction[];
@@ -45,6 +23,7 @@ interface EarningsScreenProps {
 
 export const EarningsScreen: React.FC<EarningsScreenProps> = ({
   walletBalance,
+  todayEarnings,
   monthlyEarnings,
   daysWorked,
   transactions,
@@ -52,186 +31,164 @@ export const EarningsScreen: React.FC<EarningsScreenProps> = ({
   worker,
   onWithdraw,
 }) => {
-  const t = getTranslation(language);
-  const [showWithdrawModal, setShowWithdrawModal] = useState<boolean>(false);
-  const [showCertificateModal, setShowCertificateModal] = useState<boolean>(false);
-  const [withdrawAmount, setWithdrawAmount] = useState<string>('2000');
-  const [withdrawMethod, setWithdrawMethod] = useState<'bank' | 'upi' | 'post_office'>('bank');
-  const [withdrawSuccess, setWithdrawSuccess] = useState<boolean>(false);
-
-  const handleSpeakEarnings = () => window.dispatchEvent(new Event('kaamsetu:open-ai-assistant'));
+  const [showWithdrawModal, setShowWithdrawModal] = useState(false);
+  const [showCertificateModal, setShowCertificateModal] = useState(false);
+  const [withdrawAmount, setWithdrawAmount] = useState('2000');
+  const [withdrawSuccess, setWithdrawSuccess] = useState(false);
 
   const handleExecuteWithdraw = () => {
     const amt = parseFloat(withdrawAmount) || 0;
     if (amt > 0 && amt <= walletBalance) {
-      onWithdraw(amt, withdrawMethod);
+      onWithdraw(amt, 'bank');
       setWithdrawSuccess(true);
-      setTimeout(() => {
+      window.setTimeout(() => {
         setWithdrawSuccess(false);
         setShowWithdrawModal(false);
-      }, 1500);
+      }, 1400);
     }
   };
 
   return (
-    <div className="mx-auto grid w-full max-w-[393px] flex-1 grid-cols-1 content-start gap-3 p-4 pb-[112px] select-none bg-[#f1f1f1] font-sans">
-      {/* 1. HERO BALANCE CARD (Borderless White Card) */}
-      <div className="bg-white rounded-3xl p-5 shadow-sm space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-neutral-900 text-white flex items-center justify-center font-bold shadow-xs">
-              <Wallet className="w-4 h-4 text-blue-300" />
-            </div>
-            <span className="text-xs font-bold text-slate-400 uppercase">
-              {uiText(language, 'availableBalance')}
-            </span>
-          </div>
-
-          <button
-            onClick={handleSpeakEarnings}
-            className="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs transition-colors shadow-xs"
-            title={aiLabel(language).title}
-          >
-            <Bot className="w-4 h-4 text-blue-600" />
-          </button>
-        </div>
-
-        {/* Big Balance Number */}
-        <div>
-          <div className="text-3xl font-black text-neutral-900 font-mono tracking-tight">
-            ₹{walletBalance.toLocaleString('en-IN')}
-          </div>
-          <span className="text-xs font-bold text-blue-900 mt-0.5 block">
-            ✓ {uiText(language, 'instantTransferReady')}
-          </span>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="grid grid-cols-2 gap-2 pt-1">
-          <button
-            onClick={() => setShowWithdrawModal(true)}
-            className="min-h-[46px] rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-transform"
-          >
-            <ArrowUpRight className="w-4 h-4 text-blue-300" />
-            <span>{uiText(language, 'withdraw')}</span>
-          </button>
-
-          <button
-            onClick={() => setShowCertificateModal(true)}
-            className="min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-transform shadow-xs"
-          >
-            <FileText className="w-4 h-4 text-slate-600" />
-            <span>{uiText(language, 'incomeSlip')}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* 2. STATS STRIP (Borderless) */}
-      <div className="grid grid-cols-2 gap-2">
-        <div className="bg-white rounded-2xl p-3.5 shadow-sm">
-          <span className="text-[10px] text-slate-400 font-bold uppercase block">
-            {uiText(language, 'thisMonth')}
-          </span>
-          <span className="text-lg font-black text-neutral-900 font-mono mt-0.5 block">
-            ₹{monthlyEarnings.toLocaleString('en-IN')}
-          </span>
-          <span className="text-[10px] text-blue-900 font-bold block">
-            {daysWorked} {uiText(language, 'daysWorked')}
-          </span>
-        </div>
-
-        <div className="bg-white rounded-2xl p-3.5 shadow-sm">
-          <span className="text-[10px] text-slate-400 font-bold uppercase block">
-            {uiText(language, 'escrowDirect')}
-          </span>
-          <span className="text-lg font-black text-blue-900 font-mono mt-0.5 block">
-            100%
-          </span>
-          <span className="text-[10px] text-slate-400 font-semibold block">
-            {uiText(language, 'noCommission')}
-          </span>
-        </div>
-      </div>
-
-      {/* 3. RECENT PAYOUTS LIST (Borderless) */}
-      <div className="space-y-2">
-        <span className="text-xs font-black text-neutral-900 px-1 block">
-          {uiText(language, 'recentPayouts')}
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-3.5 bg-[#F4F5F7] px-4 pt-3 pb-[112px] font-sans select-none">
+      {/* 1. AVAILABLE BALANCE HERO CARD (Row 5) */}
+      <section className="rounded-[22px] bg-white p-5 shadow-[0_4px_18px_rgba(15,23,42,0.05)]">
+        <span className="block text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+          {uiText(language, 'availableBalance')}
         </span>
 
-        <div className="space-y-2">
-          {transactions.map((tx) => (
-            <div
-              key={tx.id}
-              className="bg-white rounded-2xl p-3.5 flex items-center justify-between shadow-xs"
-            >
-              <div className="flex items-center gap-2.5">
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs ${
-                  tx.type === 'credit'
-                    ? 'bg-blue-50 text-blue-800'
-                    : 'bg-slate-100 text-slate-700'
-                }`}>
-                  {tx.type === 'credit' ? (
-                    <ArrowDownLeft className="w-4 h-4 text-blue-600" />
-                  ) : (
-                    <ArrowUpRight className="w-4 h-4 text-slate-600" />
-                  )}
-                </div>
-                <div>
-                  <span className="text-xs font-black text-neutral-900 block truncate max-w-[170px]">
-                    {localizeTransactionTitle(tx.id, tx.title, tx.titleHi, language)}
-                  </span>
-                  <span className="text-[10px] text-slate-400 block">
-                    {localizeDate(tx.date, language)} · {tx.status === 'settled' ? PAYMENT_RECEIVED_COPY[language] : PAYMENT_PENDING_COPY[language]}
-                  </span>
-                </div>
-              </div>
-
-              <div className="text-right">
-                <span className={`text-sm font-black font-mono block ${
-                  tx.type === 'credit' ? 'text-blue-900' : 'text-neutral-900'
-                }`}>
-                  {tx.type === 'credit' ? '+' : '-'}₹{tx.amount}
-                </span>
-                <span className="text-[9px] text-slate-400 uppercase font-bold">
-                  {tx.paymentMode}
-                </span>
-              </div>
-            </div>
-          ))}
+        <div className="mt-1 text-[32px] font-extrabold leading-tight tracking-tight text-slate-900 tabular-nums">
+          ₹{walletBalance.toLocaleString('en-IN')}
         </div>
-      </div>
 
-      {/* WITHDRAW MODAL (Borderless) */}
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              setWithdrawAmount(String(Math.min(2000, walletBalance) || walletBalance));
+              setShowWithdrawModal(true);
+            }}
+            className="flex h-[44px] items-center justify-center gap-1.5 rounded-[12px] bg-[#2F5AF0] px-3 text-[12.5px] font-semibold text-white shadow-[0_6px_16px_rgba(47,90,240,0.22)] transition-all hover:bg-[#244bd1] active:scale-[0.98]"
+          >
+            <Wallet className="h-4 w-4" />
+            <span className="truncate">Withdraw Money</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowCertificateModal(true)}
+            className="flex h-[44px] items-center justify-center gap-1.5 rounded-[12px] bg-[#F4F5F7] px-3 text-[12.5px] font-semibold text-slate-700 transition-colors hover:bg-slate-200/80 active:scale-[0.98]"
+          >
+            <FileText className="h-4 w-4 text-slate-600" />
+            <span className="truncate">Income Receipt</span>
+          </button>
+        </div>
+      </section>
+
+      {/* 2. TWO-COLUMN SUMMARY STRIP: Today & This Month (Row 5) */}
+      <section className="grid grid-cols-2 gap-3">
+        <div className="rounded-[18px] bg-white px-4 py-3.5 shadow-[0_4px_18px_rgba(15,23,42,0.05)]">
+          <span className="block text-[11px] font-medium text-slate-400">Today</span>
+          <span className="mt-0.5 block text-[19px] font-extrabold text-slate-900 tabular-nums">
+            ₹{todayEarnings.toLocaleString('en-IN')}
+          </span>
+        </div>
+
+        <div className="rounded-[18px] bg-white px-4 py-3.5 shadow-[0_4px_18px_rgba(15,23,42,0.05)]">
+          <span className="block text-[11px] font-medium text-slate-400">
+            {uiText(language, 'thisMonth')}
+          </span>
+          <span className="mt-0.5 block text-[19px] font-extrabold text-slate-900 tabular-nums">
+            ₹{monthlyEarnings.toLocaleString('en-IN')}
+          </span>
+        </div>
+      </section>
+
+      {/* 3. RECENT PAYOUT LIST (Row 5) */}
+      <section className="space-y-2.5">
+        <h3 className="px-0.5 text-[12.5px] font-bold text-slate-800">Recent Payout</h3>
+
+        {transactions.length === 0 ? (
+          <div className="rounded-[18px] bg-white p-6 text-center text-xs font-medium text-slate-400 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+            No payouts yet. Complete your first job to see earnings here.
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {transactions.map((tx) => {
+              const isCredit = tx.type === 'credit';
+              return (
+                <div
+                  key={tx.id}
+                  className="flex items-center justify-between gap-3 rounded-[16px] bg-white px-3.5 py-3 shadow-[0_2px_10px_rgba(15,23,42,0.04)]"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                        isCredit ? 'bg-[#EEF2FF] text-[#2F5AF0]' : 'bg-rose-50 text-rose-500'
+                      }`}
+                    >
+                      {isCredit ? (
+                        <ArrowUpRight className="h-4.5 w-4.5" />
+                      ) : (
+                        <ArrowDownLeft className="h-4.5 w-4.5" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block truncate text-[13px] font-bold text-slate-900">
+                        {localizeTransactionTitle(tx.id, tx.title, tx.titleHi, language)}
+                      </span>
+                      <span className="block text-[11px] font-medium text-slate-400">
+                        {localizeDate(tx.date, language)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <span
+                    className={`shrink-0 text-[13.5px] font-extrabold tabular-nums ${
+                      isCredit ? 'text-[#2F5AF0]' : 'text-rose-500'
+                    }`}
+                  >
+                    {isCredit ? '+' : '-'}₹{tx.amount.toLocaleString('en-IN')}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* WITHDRAW MODAL */}
       {showWithdrawModal && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/70 backdrop-blur-xs p-3">
-          <div className="my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-sm space-y-4 overflow-y-auto overscroll-contain rounded-3xl bg-white p-5 shadow-2xl">
-            <div className="flex items-center justify-between pb-1">
-              <h3 className="text-base font-black text-neutral-900">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center">
+          <div className="w-full max-w-[360px] space-y-4 rounded-[24px] bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[16px] font-bold text-slate-900">
                 {uiText(language, 'withdrawToBank')}
               </h3>
               <button
+                type="button"
                 onClick={() => setShowWithdrawModal(false)}
-                className="p-1 text-slate-400 hover:text-neutral-900"
+                className="rounded-full p-1 text-slate-400 hover:bg-slate-100"
               >
-                <X className="w-5 h-5" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
             {withdrawSuccess ? (
-              <div className="py-6 text-center space-y-2">
-                <div className="w-14 h-14 bg-blue-50 text-blue-700 rounded-full flex items-center justify-center mx-auto shadow-xs">
-                  <CheckCircle2 className="w-8 h-8" />
+              <div className="space-y-2 py-6 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EEF2FF] text-[#2F5AF0]">
+                  <CheckCircle2 className="h-8 w-8" />
                 </div>
-                <h4 className="text-base font-black text-neutral-900">
+                <h4 className="text-base font-bold text-slate-900">
                   {uiText(language, 'transferSuccess')}
                 </h4>
-                <p className="text-xs text-slate-500">₹{withdrawAmount} {uiText(language, 'sentToBank')}</p>
+                <p className="text-xs text-slate-500">
+                  ₹{withdrawAmount} {uiText(language, 'sentToBank')}
+                </p>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 <div>
-                  <label className="text-xs font-bold text-slate-600 block mb-1">
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-500">
                     {uiText(language, 'withdrawAmount')}
                   </label>
                   <input
@@ -239,31 +196,34 @@ export const EarningsScreen: React.FC<EarningsScreenProps> = ({
                     value={withdrawAmount}
                     onChange={(e) => setWithdrawAmount(e.target.value)}
                     max={walletBalance}
-                    className="w-full bg-slate-100 rounded-xl px-4 py-2.5 text-2xl font-black font-mono text-neutral-900 focus:outline-none"
+                    className="w-full rounded-xl bg-[#F4F5F7] px-4 py-3 text-2xl font-extrabold text-slate-900 tabular-nums outline-none focus:ring-2 focus:ring-[#2F5AF0]/30"
                   />
-                  <span className="text-[11px] text-slate-500 block mt-1">
-                    {uiText(language, 'balance')} <strong className="text-neutral-900">₹{walletBalance}</strong>
+                  <span className="mt-1.5 block text-[11.5px] text-slate-400">
+                    {uiText(language, 'balance')}{' '}
+                    <strong className="text-slate-800">₹{walletBalance.toLocaleString('en-IN')}</strong>
                   </span>
                 </div>
 
-                {/* Preset Chips */}
-                <div className="flex gap-2">
-                  {[500, 1000, 2000, walletBalance].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setWithdrawAmount(preset.toString())}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-mono font-bold text-slate-800 shadow-xs"
-                    >
-                      ₹{preset}
-                    </button>
-                  ))}
+                <div className="flex flex-wrap gap-2">
+                  {[500, 1000, 2000, walletBalance]
+                    .filter((v, i, arr) => v > 0 && v <= walletBalance && arr.indexOf(v) === i)
+                    .map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setWithdrawAmount(String(preset))}
+                        className="rounded-lg bg-[#F4F5F7] px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-[#EEF2FF] hover:text-[#2F5AF0]"
+                      >
+                        ₹{preset}
+                      </button>
+                    ))}
                 </div>
 
                 <button
                   type="button"
+                  disabled={!Number(withdrawAmount) || Number(withdrawAmount) > walletBalance}
                   onClick={handleExecuteWithdraw}
-                  className="w-full min-h-[48px] rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-sm active:scale-95 transition-transform shadow-xs"
+                  className="h-12 w-full rounded-[13px] bg-[#2F5AF0] text-sm font-semibold text-white shadow-[0_6px_16px_rgba(47,90,240,0.24)] active:scale-[0.98] disabled:bg-slate-300"
                 >
                   {uiText(language, 'confirmTransfer')}
                 </button>
@@ -273,32 +233,54 @@ export const EarningsScreen: React.FC<EarningsScreenProps> = ({
         </div>
       )}
 
-      {/* INCOME CERTIFICATE MODAL */}
+      {/* INCOME RECEIPT MODAL */}
       {showCertificateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 backdrop-blur-xs p-3">
-          <div className="my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-sm space-y-3 overflow-y-auto overscroll-contain rounded-3xl bg-white p-5 shadow-2xl">
-            <div className="flex items-center justify-between pb-1">
-              <h3 className="text-sm font-black text-neutral-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[350px] space-y-4 rounded-[24px] bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[15.5px] font-bold text-slate-900">
                 {uiText(language, 'verifiedIncome')}
               </h3>
-              <button onClick={() => setShowCertificateModal(false)}>
-                <X className="w-5 h-5 text-slate-400" />
+              <button
+                type="button"
+                onClick={() => setShowCertificateModal(false)}
+                className="rounded-full p-1 text-slate-400 hover:bg-slate-100"
+              >
+                <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="p-3.5 bg-slate-50 rounded-xl space-y-1 text-xs">
-              <span className="font-bold text-neutral-900 block">{worker.name}</span>
-              <span className="text-slate-500 block">{uiText(language, 'registryId')} {worker.id}</span>
+            <div className="space-y-1 rounded-2xl bg-[#F4F5F7] p-4 text-xs">
+              <span className="block text-sm font-bold text-slate-900">{worker.name}</span>
+              <span className="block text-slate-500">
+                {uiText(language, 'registryId')} {worker.id}
+              </span>
               <div className="mt-3 space-y-2 border-t border-slate-200 pt-3">
-                <div className="flex items-center justify-between gap-3"><span className="text-slate-500">{uiText(language, 'jobsCompleted')}</span><strong className="text-neutral-900">{worker.totalJobsCompleted}</strong></div>
-                <div className="flex items-center justify-between gap-3"><span className="text-slate-500">{uiText(language, 'daysThisMonth')}</span><strong className="text-neutral-900">{daysWorked}</strong></div>
-                <div className="flex items-center justify-between gap-3"><span className="text-slate-500">{uiText(language, 'earningsThisMonth')}</span><strong className="font-mono text-blue-900">₹{monthlyEarnings.toLocaleString('en-IN')}</strong></div>
-                <div className="flex items-center justify-between gap-3"><span className="text-slate-500">{uiText(language, 'availableBalance')}</span><strong className="font-mono text-neutral-900">₹{walletBalance.toLocaleString('en-IN')}</strong></div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-slate-500">{uiText(language, 'jobsCompleted')}</span>
+                  <strong className="text-slate-900 tabular-nums">{worker.totalJobsCompleted}</strong>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-slate-500">{uiText(language, 'daysThisMonth')}</span>
+                  <strong className="text-slate-900 tabular-nums">{daysWorked}</strong>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-slate-500">{uiText(language, 'earningsThisMonth')}</span>
+                  <strong className="text-[#2F5AF0] tabular-nums">
+                    ₹{monthlyEarnings.toLocaleString('en-IN')}
+                  </strong>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-slate-500">{uiText(language, 'availableBalance')}</span>
+                  <strong className="text-slate-900 tabular-nums">
+                    ₹{walletBalance.toLocaleString('en-IN')}
+                  </strong>
+                </div>
               </div>
-              {worker.totalJobsCompleted === 0 && <p className="pt-2 text-[11px] font-medium text-slate-500">{uiText(language, 'noJobsYet')}</p>}
             </div>
             <button
+              type="button"
               onClick={() => setShowCertificateModal(false)}
-              className="w-full min-h-[44px] rounded-xl bg-neutral-900 text-white font-bold text-xs"
+              className="h-11 w-full rounded-[12px] bg-[#2F5AF0] text-xs font-semibold text-white"
             >
               {uiText(language, 'close')}
             </button>

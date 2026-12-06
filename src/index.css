@@ -1,56 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  --color-blue-600: #2d59f0;
+  --color-blue-600: #2f5af0;
   --color-blue-700: #244bd1;
-  --color-blue-50: #eef1ff;
-  --color-slate-50: #f1f1f1;
+  --color-blue-50: #eef2ff;
+  --color-slate-50: #f4f5f7;
 }
 
-/* Light, rounded Leaflet controls to match KaamSetu's card and button style. */
+/* Light, clean Leaflet map styling matching KaamDaar's pale neutral map aesthetic. */
 .leaflet-container {
-  background: #e9eef6;
+  background: #edf0f5;
   font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
 }
 
-.leaflet-tile {
-  filter: saturate(0.78) contrast(0.98);
+.kaamsetu-map-tiles {
+  filter: saturate(0.28) contrast(0.94) brightness(1.06);
 }
 
 .leaflet-control-zoom {
-  overflow: hidden;
-  border: 1px solid #e2e8f0 !important;
-  border-radius: 14px !important;
-  background: #fff;
-  box-shadow: 0 5px 18px rgb(15 23 42 / 16%) !important;
-}
-
-.leaflet-control-zoom a {
-  width: 38px !important;
-  height: 38px !important;
-  border: 0 !important;
-  color: #244bd1 !important;
-  font-weight: 700 !important;
-  line-height: 38px !important;
-}
-
-.leaflet-control-zoom-in {
-  border-bottom: 1px solid #e2e8f0 !important;
-}
-
-.leaflet-control-zoom a:hover {
-  background: #eef1ff !important;
+  display: none !important;
 }
 
 .kaamsetu-worker-marker-host,
 .kaamsetu-job-marker-host,
+.kaamsetu-nearby-marker-host,
 .kaamsetu-route-arrow-host {
   border: 0 !important;
   background: transparent !important;
-}
-
-.kaamsetu-map-tiles {
-  filter: saturate(0.7) contrast(0.96) brightness(1.035);
 }
 
 .kaamsetu-worker-marker {
@@ -63,56 +39,81 @@
 
 .kaamsetu-worker-marker__pulse {
   position: absolute;
-  inset: 2px;
-  border: 2px solid rgb(45 89 240 / 34%);
+  inset: 3px;
+  border: 2px solid rgb(47 90 240 / 32%);
   border-radius: 999px;
-  background: rgb(45 89 240 / 12%);
-  animation: kaamsetu-location-pulse 1.8s ease-out infinite;
+  background: rgb(47 90 240 / 14%);
+  animation: kaamsetu-location-pulse 2s ease-out infinite;
 }
 
 .kaamsetu-worker-marker__core {
   position: relative;
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   place-items: center;
-  border: 3px solid #fff;
+  border: 3px solid #ffffff;
   border-radius: 999px;
-  background: #2d59f0;
-  color: #fff;
-  box-shadow: 0 3px 10px rgb(15 23 42 / 30%);
+  background: #2f5af0;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgb(15 23 42 / 24%);
 }
 
 .kaamsetu-worker-marker__core svg {
-  width: 15px;
-  height: 15px;
-  transform: rotate(0deg);
+  width: 14px;
+  height: 14px;
 }
 
 .kaamsetu-job-marker {
   display: block;
-  width: 36px;
-  height: 44px;
-  color: #ef4757;
-  filter: drop-shadow(0 3px 4px rgb(15 23 42 / 24%));
+  width: 34px;
+  height: 42px;
+  color: #f59e0b;
+  filter: drop-shadow(0 3px 5px rgb(15 23 42 / 22%));
 }
 
 .kaamsetu-job-marker svg {
   display: block;
-  width: 36px;
-  height: 44px;
+  width: 34px;
+  height: 42px;
+}
+
+.kaamsetu-nearby-marker {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 2.5px solid #ffffff;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgb(15 23 42 / 22%);
+  transition: transform 0.16s ease;
+}
+
+.kaamsetu-nearby-marker:hover {
+  transform: scale(1.12);
+}
+
+.kaamsetu-nearby-marker--blue {
+  background: #2f5af0;
+}
+
+.kaamsetu-nearby-marker svg {
+  width: 14px;
+  height: 14px;
 }
 
 .kaamsetu-route-arrow {
   display: grid;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   place-items: center;
-  border: 2px solid #2d59f0;
+  border: 2px solid #2f5af0;
   border-radius: 999px;
-  background: #fff;
-  color: #2d59f0;
-  box-shadow: 0 1px 5px rgb(15 23 42 / 22%);
+  background: #ffffff;
+  color: #2f5af0;
+  box-shadow: 0 2px 6px rgb(15 23 42 / 22%);
 }
 
 .kaamsetu-route-arrow svg {
@@ -122,7 +123,7 @@
 
 @keyframes kaamsetu-location-pulse {
   0% { transform: scale(0.76); opacity: 0.9; }
-  100% { transform: scale(1.35); opacity: 0; }
+  100% { transform: scale(1.38); opacity: 0; }
 }
 
 /* Keep every screen scrollable while hiding scrollbar chrome. */
@@ -148,7 +149,7 @@
 
   html {
     min-height: 100dvh;
-    background: #f1f1f1;
+    background: #f4f5f7;
   }
 
   body {
@@ -178,35 +179,10 @@ body {
   }
 }
 
-/* Custom scrollbar hiding for horizontal chip carousels */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
-}
-
-/* Pulse radar animation */
-@keyframes radar-pulse {
-  0% {
-    transform: scale(0.9);
-    opacity: 0.8;
-  }
-  50% {
-    transform: scale(1.4);
-    opacity: 0.3;
-  }
-  100% {
-    transform: scale(1.9);
-    opacity: 0;
-  }
-}
-
-.animate-radar {
-  animation: radar-pulse 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-}
-
-.animate-radar-delayed {
-  animation: radar-pulse 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.8s infinite;
 }
